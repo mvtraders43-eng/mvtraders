@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>M V Traders GST Invoice Maker</title>
+<meta name="claude:search" content="A GST tax invoice maker for a plastic products trader. Fill in the buyer and items, and it works out CGST, SGST or IGST, round off and the amount in words. Invoices can be saved in the browser and exported as PDF.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f0f2f5;--fg:#1c1e21;--paper:#fff;--ink:#1c1e21;--line:#ccd0d5;--blue:#1663cc;--field:#f0f2f5;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#18191a;--fg:#e4e6eb;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#18191a;--fg:#e4e6eb;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 system-ui,sans-serif;padding:12px}
+.bar,.sheet{max-width:860px;margin:0 auto 12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button,.bar select{font:inherit;padding:8px 14px;border-radius:4px;border:1px solid var(--blue);background:var(--blue);color:#fff;cursor:pointer}
+.sheet{background:var(--paper);color:var(--ink);color-scheme:light;border-top:8px solid var(--blue);padding:20px}
+h1{margin:0;font-size:28px;color:var(--blue)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;border-top:1px solid var(--line);padding:12px 0}
+input,textarea,select{font:inherit;color:var(--ink);background:var(--field);border:0;border-bottom:1px solid var(--line);padding:4px 6px;width:100%;min-width:0}
+textarea{resize:vertical}
+label{display:grid;grid-template-columns:110px 1fr;gap:6px;margin-bottom:5px;align-items:center}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th,td{border:1px solid var(--line);padding:4px;text-align:right;vertical-align:middle}
+th{background:var(--field);font-weight:600}
+.items{min-width:700px}
+.items td:nth-child(2){min-width:180px;text-align:left}
+.num input{text-align:right}
+#totals{margin-left:auto;max-width:320px}
+#totals td{border:0;border-bottom:1px solid var(--line)}
+#totals tr:last-child{font-weight:700;font-size:18px}
+.warn{color:#a3360a;font-size:12px}
+.sign{text-align:right;display:flex;flex-direction:column;justify-content:space-between;min-height:100px}
+@media(max-width:600px){.two{grid-template-columns:1fr}.sheet{padding:12px}}
+nav a{padding:8px 14px;border:1px solid var(--blue);border-radius:4px;color:inherit;text-decoration:none}
+nav a[aria-current]{background:var(--blue);color:#fff}
+@media screen and (max-width:600px){input,select,textarea{font-size:16px}label{grid-template-columns:96px 1fr}button,nav a{min-height:44px}
+.items{min-width:0}.items thead{display:none}.items tr{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:6px;margin-bottom:10px;padding:6px;gap:6px}.items td{border:0;padding:0;text-align:left}.items td:first-child{display:none}.items td:nth-child(2){grid-column:1/-1;min-width:0}.items td input{text-align:left}
+.items td::before{display:block;font-size:12px}.items td:nth-child(3)::before{content:'HSN'}.items td:nth-child(4)::before{content:'Qty'}.items td:nth-child(5)::before{content:'Unit'}.items td:nth-child(6)::before{content:'Price ₹'}.items td:nth-child(7)::before{content:'GST %'}.items td:nth-child(8)::before{content:'Taxable ₹'}}
+@media print{header.sheet,nav,section{display:none!important}main.sheet{display:block!important}}
+.fest{max-width:860px;margin:0 auto 12px;text-align:center;background:linear-gradient(135deg,#4f0c28,#8b1e3f);color:#fff;border-radius:14px 14px 4px 4px;overflow:hidden;padding-bottom:14px}
+.toran{height:40px;background:radial-gradient(circle,#ffb000 0 5px,transparent 6px) 0 0/20px 12px repeat-x,radial-gradient(ellipse 7px 15px at 50% 50%,#6db33f 0 92%,transparent 96%) 0 9px/18px 30px repeat-x}
+.fest strong{display:block;font:700 34px Georgia,serif;color:#ffd23f}
+.fest::after{content:'';display:block;height:14px;margin:12px 0 -14px;background:conic-gradient(from 135deg at 50% 0,#e5b13a 90deg,#0f6b4f 0) 0 0/28px 14px}
+.tiles div{border-bottom:4px solid #0f6b4f!important}
+.sheet h2{color:var(--blue);font-family:Georgia,serif}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.tiles div{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:14px 6px;text-align:center}.tiles span{display:block;font-size:46px}
+@media print{.fest{display:none!important}}
+@media screen{body{padding-bottom:84px}nav.bar{max-width:none;position:fixed;left:0;right:0;bottom:0;margin:0;z-index:20;display:grid;grid-template-columns:repeat(4,1fr);gap:0;background:var(--paper);border-top:2px solid var(--blue);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px))}nav.bar a{border:0;color:#3d1024;text-align:center;font-size:12px;display:flex;align-items:center;justify-content:center;border-radius:12px;min-height:52px}nav.bar a[aria-current]{color:#fff}}
+@page{size:A4;margin:10mm}
+@media print{:root,body{background:#fff;padding:0;font-size:11px}.bar,.no,.warn{display:none!important}.sheet{padding:0;max-width:none}.two{grid-template-columns:1fr 1fr}.items{min-width:0}.items td:nth-child(2){min-width:0}input,textarea,select{background:none;border:0;padding:0;appearance:none;-webkit-appearance:none}textarea{field-sizing:content;resize:none}::placeholder{color:transparent}.scroll{overflow:visible}}
+.fest{background:#1663cc;border-radius:8px;padding:14px}.fest .toran,.fest::after{display:none}.fest strong{color:#fff;font-family:system-ui,sans-serif}.sheet{border-top-width:1px;border-radius:8px}.sheet h2{font-family:system-ui,sans-serif}.tiles div{border-bottom:1px solid var(--line)!important}nav.bar a{color:#1c1e21}button,nav a{border-radius:6px}
+@media screen{.bar,#v-home,#v-codes h2,#v-guide h2{justify-content:center;text-align:center}nav.bar{grid-template-columns:repeat(4,minmax(0,160px))}.tiles{grid-template-columns:repeat(auto-fit,minmax(130px,200px));justify-content:center}}
+@media screen{body{padding-bottom:12px;padding-right:calc(80px + env(safe-area-inset-right,0px))}nav.bar{left:auto;right:env(safe-area-inset-right,0px);bottom:auto;top:50%;transform:translateY(-50%);grid-template-columns:68px;gap:6px;padding:4px;border:2px solid var(--blue);border-right:0;border-radius:12px 0 0 12px}nav.bar a{flex-direction:column;text-align:center;line-height:1.2;padding:6px 2px}}
+</style></head><body>
+<header class="fest"><div class="toran" aria-hidden="true"></div><strong>Welcome to M V Traders</strong><span lang="kn">ನಮಸ್ಕಾರ</span></header>
+<nav class="bar"><a href="#home">🏠 Home</a><a href="#bill">🧾 Bill</a><a href="#codes">🔎 HSN codes</a><a href="#guide">📘 Guide</a></nav>
+<div class="bar" id="tools">
+<button id="save">Save invoice</button><button id="new">New invoice</button>
+<select id="saved" aria-label="Open a saved invoice"></select>
+<span id="msg" role="status"></span>
+</div>
+<main class="sheet">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><h1>M V Traders</h1>
+<div style="text-align:right"><strong>Tax Invoice</strong><br><select id="copy" aria-label="Copy type"><option>Original for Recipient</option><option>Duplicate for Transporter</option><option>Triplicate for Supplier</option></select></div></div>
+<div class="two">
+<div>CHANDRASHEKAR R<br>0, 01, A S KAMALA, Magadi Main Road, SRI VENKATESHWARA THEATER, Dodda Gollarahatti, Bengaluru, Bengaluru Urban, Karnataka, 560091<br><strong>GSTIN: 29AQRPC4318G1ZQ</strong><br>State: Karnataka (29)</div>
+<div><label>Invoice no.<input id="no" maxlength="16"></label><label>Date<input id="date" type="date"></label><label>Vehicle no.<input id="vehicle"></label><label>E-way bill no.<input id="eway"></label><label>Reverse charge<select id="rc"><option>No</option><option>Yes</option></select></label></div>
+</div>
+<div class="two">
+<div><label>Bill to<input id="buyer" placeholder="Cash customer"></label><label>Phone *<input id="phone" type="tel" inputmode="numeric" maxlength="10" required placeholder="10-digit mobile"></label><label>Address<textarea id="addr" rows="3"></textarea></label><label>GSTIN<input id="gstin" maxlength="15" placeholder="Blank if unregistered"></label><div class="warn" id="gwarn"></div></div>
+<div><label>Place of supply<select id="state"></select></label><label>Ship to<textarea id="ship" rows="3" placeholder="If different from billing address"></textarea></label></div>
+</div>
+<datalist id="products"></datalist>
+<label>Prices<select id="inc"><option value="yes">Include GST (MRP / shelf price)</option><option value="no">GST added on top</option></select></label>
+<div class="scroll"><table class="items"><thead><tr><th>#</th><th>Product</th><th>HSN</th><th>Qty</th><th>Unit</th><th>Price ₹</th><th>GST %</th><th>Taxable ₹</th><th class="no"></th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="no"><button id="add">Add item</button> <small>Check HSN and GST % against your purchase bills.</small></p>
+<div class="scroll"><table id="totals"></table></div>
+<p><strong>Amount in words:</strong> <span id="words"></span></p>
+<div class="scroll"><table id="hsn"></table></div>
+<div class="two">
+<div><strong>Payment</strong><label>Paid by<select id="pay"><option>Cash</option><option>UPI</option><option>Card</option><option>Bank transfer</option><option>Credit</option></select></label><label>UPI ID<input id="upi" placeholder="Your UPI ID" autocapitalize="off"></label><div id="qr"></div><small id="qrnote"></small></div>
+<div class="sign"><strong>For M V TRADERS</strong><span>Authorised Signatory</span></div>
+</div>
+<small>We declare that this invoice shows the actual price of the goods described and that all particulars are true and correct.</small>
+<div class="no"><h2>Saved invoices</h2><div class="scroll"><table id="hist"></table></div></div>
+</main>
+<section class="sheet" id="v-home" hidden><div class="tiles"><div><span aria-hidden="true">🛍️</span>Carry bags</div><div><span aria-hidden="true">🧴</span>Bottles</div><div><span aria-hidden="true">🍱</span>Containers</div></div></section>
+<section class="sheet" id="v-codes" hidden><h2>HSN code finder</h2><input id="find" placeholder="Search bucket, bottle, 3923…" aria-label="Search HSN codes"><div class="scroll"><table id="codes"></table></div><p>These are common headings and usual rates. Some items within a heading differ, so confirm with your accountant.</p></section>
+<section class="sheet" id="v-guide" hidden><h2>How to make a bill</h2><ol><li>Tap <b>New invoice</b>. For a walk-in customer, leave “Bill to” empty, but enter their phone number.</li><li>Choose whether your price already includes GST.</li><li>Pick the product. HSN, GST % and unit fill in; enter quantity and price.</li><li>Check the total, then tap <b>Save invoice</b>.</li><li>Use the artifact’s Export → PDF to print or send it.</li></ol><h2>Good to know</h2><ul><li>Karnataka sales show CGST + SGST. Other states show IGST.</li><li>For a business buyer, enter their GSTIN so they can claim input tax credit.</li><li>For an unregistered buyer with a bill of ₹50,000 or more, record name, address and state.</li><li>If you are under the composition scheme, do not use this: you must issue a Bill of Supply without GST.</li><li>Saved bills stay in this browser only. Keep PDF copies.</li><li>To open it like an app, use your browser’s “Add to Home screen”.</li></ul><h2>ನಮಸ್ಕಾರ! GST guide</h2><ul><li>Most plastic goods are 18%. Some items, such as feeding bottles, are 5%.</li><li>Sale within Karnataka: CGST + SGST. Sale to another state: IGST.</li><li>Monthly filers: GSTR-1 by the 11th and GSTR-3B by the 20th of the next month.</li><li>Quarterly (QRMP, turnover up to ₹5 crore): GSTR-1 by the 13th and GSTR-3B by the 22nd after the quarter; monthly tax payment by the 25th.</li><li>Composition dealers: CMP-08 by the 18th after each quarter, GSTR-4 by 30 June.</li><li>Registration for goods sellers is generally needed above ₹40 lakh yearly turnover, with exceptions.</li><li>Keep purchase bills to claim input tax credit (not available under composition).</li></ul><p><small>Checked December 2026. Dates can be extended, so confirm on gst.gov.in or with your accountant.</small></p></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const P=[['Plastic carry bags','3923',18,'kg'],['Plastic packing covers','3923',18,'kg'],['Plastic bottles','3923',18,'pcs'],['Plastic containers for packing','3923',18,'pcs'],['Caps and lids','3923',18,'pcs'],['Plastic buckets','3924',18,'pcs'],['Plastic mugs','3924',18,'pcs'],['Plastic kitchenware','3924',18,'pcs'],['Plastic pipes and fittings','3917',18,'pcs'],['Plastic sheets and films','3920',18,'kg'],['Plastic chairs','9403',18,'pcs'],['Other plastic articles','3926',18,'pcs'],['Feeding bottles','3924',5,'pcs'],['Plastic floor mats and coverings','3918',18,'pcs'],['Self-adhesive tape','3919',18,'pcs'],['Sinks, wash basins, toilet seats','3922',18,'pcs'],['Water tanks and building items','3925',18,'pcs'],['Toys, non-electronic','9503',5,'pcs'],['Toys, electronic','9503',18,'pcs']];
+const S='01 Jammu and Kashmir,02 Himachal Pradesh,03 Punjab,04 Chandigarh,05 Uttarakhand,06 Haryana,07 Delhi,08 Rajasthan,09 Uttar Pradesh,10 Bihar,11 Sikkim,12 Arunachal Pradesh,13 Nagaland,14 Manipur,15 Mizoram,16 Tripura,17 Meghalaya,18 Assam,19 West Bengal,20 Jharkhand,21 Odisha,22 Chhattisgarh,23 Madhya Pradesh,24 Gujarat,26 Dadra and Nagar Haveli and Daman and Diu,27 Maharashtra,29 Karnataka,30 Goa,31 Lakshadweep,32 Kerala,33 Tamil Nadu,34 Puducherry,35 Andaman and Nicobar Islands,36 Telangana,37 Andhra Pradesh,38 Ladakh'.split(',');
+$('state').innerHTML=S.map(s=>`<option value="${s.slice(0,2)}">${s.slice(3)} (${s.slice(0,2)})</option>`).join('');
+$('products').innerHTML=P.map(p=>`<option value="${p[0]}">`).join('');
+const F=['phone','pay','upi','inc','copy','no','date','vehicle','eway','rc','buyer','addr','gstin','state','ship'];
+let items=[];
+const r2=n=>Math.round((n+Number.EPSILON)*100)/100;
+const inr=n=>n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+function words(n){
+const a=' One Two Three Four Five Six Seven Eight Nine Ten Eleven Twelve Thirteen Fourteen Fifteen Sixteen Seventeen Eighteen Nineteen'.split(' '),b='  Twenty Thirty Forty Fifty Sixty Seventy Eighty Ninety'.split(' ');
+const w=x=>x<20?a[x]:x<100?b[x/10|0]+(x%10?' '+a[x%10]:''):x<1000?a[x/100|0]+' Hundred'+(x%100?' '+w(x%100):''):'';
+const f=x=>{for(const[v,l]of[[1e7,'Crore'],[1e5,'Lakh'],[1e3,'Thousand']])if(x>=v)return f(Math.floor(x/v))+' '+l+(x%v?' '+f(x%v):'');return w(x)};
+return 'Rupees '+(n?f(n):'Zero')+' Only'}
+function row(){return{name:'',hsn:'',qty:'',unit:'pcs',rate:'',gst:18}}
+function draw(){
+$('rows').innerHTML=items.map((it,i)=>{const f=(k,x='')=>`<input data-i="${i}" data-k="${k}" aria-label="${k}" value="${esc(it[k])}" ${x}>`,n='type="number" min="0" step="any"';
+return `<tr class="num"><td>${i+1}</td><td>${f('name','list="products" placeholder="Choose or type" style="text-align:left"')}</td><td>${f('hsn','size="6"')}</td><td>${f('qty',n)}</td><td>${f('unit','size="4"')}</td><td>${f('rate',n)}</td><td>${f('gst',n)}</td><td id="t${i}"></td><td class="no"><button data-del="${i}" aria-label="Remove item">×</button></td></tr>`}).join('');calc()}
+function calc(){
+const local=$('state').value==='29',groups={};let taxable=0;
+items.forEach((it,i)=>{const v=r2((+it.qty||0)*(+it.rate||0));$('t'+i).textContent=inr($('inc').value==='yes'?r2(v*100/(100+(+it.gst||0))):v);taxable=r2(taxable+v);const k=it.hsn+'|'+(+it.gst||0);groups[k]=r2((groups[k]||0)+v)});
+let half=0,igst=0;const inc=$('inc').value==='yes';taxable=0;
+const hs=Object.entries(groups).map(([k,v])=>{const[h,g]=k.split('|');const amt=v;if(inc)v=r2(amt*100/(100+ +g));const due=inc?r2(amt-v):v*g/100;taxable=r2(taxable+v);let tax;if(local){const c=r2(due/2);half=r2(half+c);tax=`<td>${g/2}%: ${inr(c)}</td><td>${g/2}%: ${inr(c)}</td>`}else{const t=r2(due);igst=r2(igst+t);tax=`<td>${g}%: ${inr(t)}</td>`}return `<tr><td>${esc(h)}</td><td>${inr(v)}</td>${tax}</tr>`});
+$('hsn').innerHTML=`<tr><th>HSN</th><th>Taxable ₹</th>${local?'<th>CGST ₹</th><th>SGST ₹</th>':'<th>IGST ₹</th>'}</tr>`+hs.join('');
+const sum=r2(taxable+2*half+igst),total=Math.round(sum);
+$('totals').innerHTML=[['Taxable value',taxable],...(local?[['CGST',half],['SGST',half]]:[['IGST',igst]]),['Round off',r2(total-sum)],['Total ₹',total]].map(([l,v])=>`<tr><td>${l}</td><td>${inr(v)}</td></tr>`).join('');
+$('words').textContent=words(total);
+const g=$('gstin').value;$('gwarn').textContent=g&&!/^\d{2}[A-Z]{5}\d{4}[A-Z][A-Z\d]Z[A-Z\d]$/.test(g)?'This GSTIN does not look complete or correct.':'';
+qr(total);store('mvt-draft',snap())}
+function qr(total){const id=$('upi').value.trim(),ok=/^[\w.\-]{2,}@[a-zA-Z][\w]+$/.test(id);$('qr').innerHTML='';$('qrnote').textContent='';if(!id)return;if(!ok){$('qrnote').textContent='Check the UPI ID (example: name@bank).';return}if(!total||!window.QRCode)return;new QRCode($('qr'),{text:`upi://pay?pa=${encodeURIComponent(id).replace('%40','@')}&pn=M%20V%20TRADERS&am=${total.toFixed(2)}&cu=INR&tn=${encodeURIComponent($('no').value)}`,width:140,height:140});$('qrnote').textContent='Scan to pay ₹'+inr(total)}
+const snap=()=>({...Object.fromEntries(F.map(k=>[k,$(k).value])),items});
+function fill(d){F.forEach(k=>$(k).value=d[k]??'');if(!d.inc)$('inc').value='no';if(!d.pay)$('pay').value='Cash';if(!d.upi)$('upi').value=load('mvt-upi','');items=d.items?.length?d.items.map(x=>({...x})):[row()];draw()}
+function list(){const all=load('mvt-all',{});$('hist').innerHTML='<tr><th>No.</th><th>Date</th><th>Phone</th><th>Total ₹</th><th></th></tr>'+Object.keys(all).reverse().map(k=>`<tr><td>${esc(k)}</td><td>${esc(all[k].date||'')}</td><td>${esc(all[k].phone||'')}</td><td>${esc(all[k].total||'')}</td><td><button data-open="${esc(k)}">Open</button></td></tr>`).join('');$('saved').innerHTML='<option value="">Saved invoices</option>'+Object.keys(load('mvt-all',{})).reverse().map(k=>`<option value="${esc(k)}">${esc(k)}</option>`).join('')}
+function fresh(){const now=new Date(),y=now.getFullYear()-(now.getMonth()<3),fy=String(y).slice(2)+'-'+String(y+1).slice(2);
+const used=Object.keys(load('mvt-all',{})).map(k=>+k.split('/').pop()||0);
+const d=new Date(now-now.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+fill({inc:'yes',copy:'Original for Recipient',no:`MVT/${fy}/${String(Math.max(0,...used)+1).padStart(3,'0')}`,date:d,rc:'No',state:'29'})}
+function phoneOK(){const ok=/^[6-9]\d{9}$/.test($('phone').value.trim());$('msg').textContent=ok?'':'Enter the customer’s 10-digit phone number.';if(!ok)$('phone').focus();return ok}
+function save(){if(!phoneOK())return false;const no=$('no').value.trim();if(!no){$('msg').textContent='Enter an invoice number to save.';return false}
+const all=load('mvt-all',{});all[no]={...snap(),total:$('totals').rows[$('totals').rows.length-1].cells[1].textContent};const ok=store('mvt-all',all);$('msg').textContent=ok?'Saved '+no:'Could not save in this browser. Export a PDF instead.';list();return ok}
+document.querySelector('.sheet').addEventListener('input',e=>{const t=e.target,{i,k}=t.dataset;
+if(k){items[i][k]=t.value;const p=k==='name'&&P.find(p=>p[0]===t.value);if(p){Object.assign(items[i],{hsn:p[1],gst:p[2],unit:p[3]});draw();return}}
+if(t.id==='gstin'){t.value=t.value.toUpperCase();const c=t.value.slice(0,2);if(S.some(s=>s.startsWith(c+' ')))$('state').value=c}
+if(t.id==='upi')store('mvt-upi',t.value.trim());
+
+calc()});
+$('rows').onclick=e=>{const d=e.target.dataset.del;if(d!==undefined){items.splice(d,1);if(!items.length)items=[row()];draw()}};
+$('add').onclick=()=>{items.push(row());draw()};
+$('save').onclick=save;$('hist').onclick=e=>{const d=load('mvt-all',{})[e.target.dataset.open];if(d){fill(d);scrollTo(0,0)}};
+$('new').onclick=()=>{if(items.some(i=>i.name)&&!save())return;fresh()};
+$('saved').onchange=e=>{const d=load('mvt-all',{})[e.target.value];if(d)fill(d)};
+list();const draft=load('mvt-draft',null);draft&&draft.items?.some(i=>i.name)?fill(draft):fresh();
+function codes(){const q=$('find').value.toLowerCase();$('codes').innerHTML='<tr><th>Product</th><th>HSN</th><th>GST %</th></tr>'+P.filter(p=>(p[0]+' '+p[1]).toLowerCase().includes(q)).map(p=>`<tr><td style="text-align:left">${p[0]}</td><td>${p[1]}</td><td>${p[2]}</td></tr>`).join('')}
+function view(){const h=location.hash.slice(1),v=h==='codes'||h==='guide'||h==='bill'?h:'home';$('v-home').hidden=v!=='home';document.querySelector('main').hidden=$('tools').hidden=v!=='bill';$('tools').style.display=v==='bill'?'':'none';$('v-codes').hidden=v!=='codes';$('v-guide').hidden=v!=='guide';document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+$('find').oninput=codes;onhashchange=view;codes();view();
+</script><script>
+(()=>{
+const T=`🏠 Home|🏠 ಮುಖಪುಟ|🏠 होम
+🧾 Bill|🧾 ಬಿಲ್|🧾 बिल
+🔎 HSN codes|🔎 HSN ಕೋಡ್|🔎 HSN कोड
+📘 Guide|📘 ಮಾರ್ಗದರ್ಶಿ|📘 गाइड
+Welcome to M V Traders|M V Traders ಗೆ ಸ್ವಾಗತ|M V Traders में आपका स्वागत है
+Carry bags|ಕೈಚೀಲಗಳು|कैरी बैग
+Bottles|ಬಾಟಲಿಗಳು|बोतलें
+Containers|ಡಬ್ಬಿಗಳು|डिब्बे
+Save invoice|ಬಿಲ್ ಉಳಿಸಿ|बिल सेव करें
+New invoice|ಹೊಸ ಬಿಲ್|नया बिल
+Save & print|ಉಳಿಸಿ ಮತ್ತು ಮುದ್ರಿಸಿ|सेव और प्रिंट करें
+Add item|ವಸ್ತು ಸೇರಿಸಿ|सामान जोड़ें
+Tax Invoice|ತೆರಿಗೆ ಬಿಲ್|टैक्स इनवॉइस
+Invoice no.|ಬಿಲ್ ಸಂಖ್ಯೆ|बिल नंबर
+Date|ದಿನಾಂಕ|तारीख
+Bill to|ಗ್ರಾಹಕರ ಹೆಸರು|ग्राहक का नाम
+Phone *|ಫೋನ್ *|फ़ोन *
+Address|ವಿಳಾಸ|पता
+Product|ವಸ್ತು|सामान
+Qty|ಪ್ರಮಾಣ|मात्रा
+Unit|ಘಟಕ|इकाई
+Price ₹|ಬೆಲೆ ₹|कीमत ₹
+Prices|ಬೆಲೆಗಳು|कीमतें
+Include GST (MRP / shelf price)|GST ಸೇರಿದೆ (MRP)|GST शामिल (MRP)
+GST added on top|GST ಪ್ರತ್ಯೇಕ|GST अलग से
+Total ₹|ಒಟ್ಟು ₹|कुल ₹
+Amount in words:|ಅಕ್ಷರಗಳಲ್ಲಿ ಮೊತ್ತ:|शब्दों में राशि:
+Payment|ಪಾವತಿ|भुगतान
+Paid by|ಪಾವತಿ ವಿಧಾನ|भुगतान का तरीका
+Saved invoices|ಉಳಿಸಿದ ಬಿಲ್‌ಗಳು|सेव किए गए बिल
+Open|ತೆರೆಯಿರಿ|खोलें
+HSN code finder|HSN ಕೋಡ್ ಹುಡುಕಿ|HSN कोड खोजें`.split('\n').map(l=>l.split('|'));
+const GG={kn:`<h2>ನಮಸ್ಕಾರ! GST ಮಾರ್ಗದರ್ಶಿ</h2><ul><li>ಹೆಚ್ಚಿನ ಪ್ಲಾಸ್ಟಿಕ್ ವಸ್ತುಗಳಿಗೆ 18% GST. ಫೀಡಿಂಗ್ ಬಾಟಲಿಯಂತಹ ಕೆಲವಕ್ಕೆ 5%.</li><li>ಕರ್ನಾಟಕದೊಳಗೆ: CGST + SGST. ಬೇರೆ ರಾಜ್ಯಕ್ಕೆ: IGST.</li><li>ಮಾಸಿಕ: GSTR-1 ಮುಂದಿನ ತಿಂಗಳ 11ರೊಳಗೆ, GSTR-3B 20ರೊಳಗೆ.</li><li>ತ್ರೈಮಾಸಿಕ (QRMP, ₹5 ಕೋಟಿವರೆಗೆ): GSTR-1 13ರೊಳಗೆ, GSTR-3B 22ರೊಳಗೆ; ಮಾಸಿಕ ತೆರಿಗೆ ಪಾವತಿ 25ರೊಳಗೆ.</li><li>ಕಾಂಪೋಸಿಷನ್: CMP-08 ತ್ರೈಮಾಸಿಕದ ನಂತರ 18ರೊಳಗೆ, GSTR-4 ಜೂನ್ 30ರೊಳಗೆ.</li><li>ಸರಕು ಮಾರಾಟಗಾರರಿಗೆ ವಾರ್ಷಿಕ ₹40 ಲಕ್ಷ ಮೀರಿದರೆ ಸಾಮಾನ್ಯವಾಗಿ ನೋಂದಣಿ ಅಗತ್ಯ (ವಿನಾಯಿತಿಗಳಿವೆ).</li><li>ಇನ್‌ಪುಟ್ ತೆರಿಗೆ ಕ್ರೆಡಿಟ್‌ಗಾಗಿ ಖರೀದಿ ಬಿಲ್‌ಗಳನ್ನು ಇಡಿ (ಕಾಂಪೋಸಿಷನ್‌ನಲ್ಲಿ ಇಲ್ಲ).</li></ul><p><small>ಡಿಸೆಂಬರ್ 2026ರಲ್ಲಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. gst.gov.in ಅಥವಾ ನಿಮ್ಮ ಅಕೌಂಟೆಂಟ್ ಬಳಿ ಖಚಿತಪಡಿಸಿ.</small></p>`,hi:`<h2>नमस्कार! GST गाइड</h2><ul><li>ज़्यादातर प्लास्टिक सामान पर 18% GST है। फीडिंग बोतल जैसे कुछ सामान पर 5%।</li><li>कर्नाटक के अंदर बिक्री: CGST + SGST। दूसरे राज्य में: IGST।</li><li>मासिक: GSTR-1 अगले महीने की 11 तारीख तक, GSTR-3B 20 तक।</li><li>तिमाही (QRMP, ₹5 करोड़ तक): GSTR-1 13 तक, GSTR-3B 22 तक; मासिक टैक्स भुगतान 25 तक।</li><li>कंपोज़िशन: CMP-08 तिमाही के बाद 18 तक, GSTR-4 30 जून तक।</li><li>सामान बेचने वालों को साल का कारोबार ₹40 लाख से ऊपर होने पर आम तौर पर पंजीकरण चाहिए (अपवाद हैं)।</li><li>इनपुट टैक्स क्रेडिट के लिए खरीद बिल रखें (कंपोज़िशन में नहीं मिलता)।</li></ul><p><small>दिसंबर 2026 में जाँचा गया। gst.gov.in या अपने अकाउंटेंट से पक्का करें।</small></p>`};
+const G=(h,a)=>`<h2>${h}</h2><ol>${a.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const guide=document.getElementById('v-guide'),en=guide.innerHTML;
+const GU={kn:G('ಬಿಲ್ ಮಾಡುವುದು ಹೇಗೆ',['“ಹೊಸ ಬಿಲ್” ಒತ್ತಿ.','ಗ್ರಾಹಕರ ಫೋನ್ ಸಂಖ್ಯೆ ನಮೂದಿಸಿ.','ಬೆಲೆಯಲ್ಲಿ GST ಸೇರಿದೆಯೇ ಎಂದು ಆಯ್ಕೆಮಾಡಿ.','ವಸ್ತು, ಪ್ರಮಾಣ ಮತ್ತು ಬೆಲೆ ನಮೂದಿಸಿ.','ಒಟ್ಟು ಪರಿಶೀಲಿಸಿ, ಬಿಲ್ ಉಳಿಸಿ.']),hi:G('बिल कैसे बनाएँ',['“नया बिल” दबाएँ।','ग्राहक का फ़ोन नंबर भरें।','चुनें कि कीमत में GST शामिल है या नहीं।','सामान, मात्रा और कीमत भरें।','कुल राशि जाँचें और बिल सेव करें।'])};
+const sel=document.createElement('select');sel.setAttribute('aria-label','Language');
+sel.innerHTML='<option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिंदी</option>';
+sel.style.cssText='display:block;width:auto;margin:8px auto 0';
+document.querySelector('.fest').append(sel);
+let lang=load('mvt-lang','en');
+const orig=new WeakMap();
+function tr(root,l){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){const p=n.parentNode;if(p.closest('script,#v-guide,select[aria-label=Language]')||p.tagName==='OPTION'&&!p.hasAttribute('value'))continue;
+if(!orig.has(n))orig.set(n,n.nodeValue);const o=orig.get(n),r=T.find(t=>t[0]===o.trim()),v=r&&l!=='en'?o.replace(r[0],r[l==='kn'?1:2]):o;if(n.nodeValue!==v)n.nodeValue=v}}
+function apply(l){tr(document.body,l);guide.innerHTML=GU[l]?GU[l]+GG[l]:en}
+sel.value=lang;apply(lang);
+sel.onchange=()=>{lang=sel.value;store('mvt-lang',lang);apply(lang)};
+new MutationObserver(()=>tr(document.body,lang)).observe(document.body,{childList:true,subtree:true});
+addEventListener('beforeprint',()=>tr(document.body,'en'));
+addEventListener('afterprint',()=>tr(document.body,lang));
+})();
+</script>
+<style>#ctl{position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:30;display:flex;gap:8px}#ctl button{min-width:44px;min-height:44px}body.shut{padding-right:12px!important}body.shut nav.bar{display:none}@media print{#ctl{display:none}}</style>
+<style>@media screen{.fest{position:sticky;top:env(safe-area-inset-top,0px);z-index:25;max-width:none;margin:-12px -12px 12px;border-radius:0;padding:8px 12px;display:grid;grid-template-columns:1fr auto;column-gap:8px;align-items:center;text-align:left;box-shadow:0 2px 8px #0004}body{padding-right:12px}main,section.sheet,#tools{margin-right:auto}.fest strong{grid-column:1;font-size:17px;line-height:1.3}.fest span{grid-column:1;font-size:13px}.fest select{grid-column:2;grid-row:1/span 2;margin:0!important;width:auto}body:not(.shut){padding-right:calc(80px + env(safe-area-inset-right,0px))}body:not(.shut) .fest{margin-right:calc(-80px - env(safe-area-inset-right,0px))}}</style>
+<style>@media screen{html body{padding-right:12px!important;padding-bottom:70px!important}html body .fest{margin-right:-12px}.fest nav.bar{position:static;transform:none;grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;margin:8px 0 0;gap:4px;border:0;border-radius:8px;background:#fff}.fest nav.bar a{font-size:12px;min-height:48px}}</style>
+<script>document.querySelector('.fest').append(document.querySelector('nav'))</script>
+<div id="ctl"><button id="full" aria-label="Full screen">⛶</button><button id="tog" aria-label="Close tabs" aria-expanded="true">✕</button></div>
+<script>
+(()=>{const t=document.getElementById('tog'),f=document.getElementById('full');
+t.onclick=()=>{const s=document.body.classList.toggle('shut');t.textContent=s?'☰':'✕';t.setAttribute('aria-label',s?'Open tabs':'Close tabs');t.setAttribute('aria-expanded',!s)};
+f.hidden=!document.fullscreenEnabled;
+f.onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p.catch(()=>f.hidden=true)};})();
+</script></body></html>
